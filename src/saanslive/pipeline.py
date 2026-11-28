@@ -23,12 +23,28 @@ from .transform import daily_air, daily_weather
 from .validate import blocking, check_observations, valid_mask
 
 
+def needs_history(cities, start: str = None, max_per_run: int = 6) -> set[str]:
+    """Self-healing: cities whose history is missing or incomplete (e.g. a failed backfill)."""
+    start = pd.Timestamp(start or BACKFILL_START)
+    obs, wx = store.load("observations"), store.load("weather")
+    todo = []
+    for c in cities:
+        o = obs[obs["city"] == c["name"]] if len(obs) else obs
+        w = wx[wx["city"] == c["name"]] if len(wx) else wx
+        if len(o) < 300 or len(w) < 300 or o["date"].min() > start + pd.Timedelta(days=30):
+            todo.append(c["name"])
+    return set(todo[:max_per_run])
+
+
 def ingest(cities, src, today: pd.Timestamp, mode: str, log):
     obs_rows, wx_rows, cams_rows = [], [], []
     yesterday = today - pd.Timedelta(days=1)
+    heal = {c["name"] for c in cities} if mode == "backfill" else needs_history(cities)
+    if heal and mode != "backfill":
+        log(f"filling missing history for: {', '.join(sorted(heal))}")
     for c in cities:
         try:
-            if mode == "backfill":
+            if c["name"] in heal:
                 end = yesterday.strftime("%Y-%m-%d")
                 air = src.air_hourly(c["lat"], c["lon"], start=BACKFILL_START, end=end)
                 wx = src.weather_hourly(c["lat"], c["lon"], start=BACKFILL_START, end=end)

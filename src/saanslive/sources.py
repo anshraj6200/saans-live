@@ -26,20 +26,26 @@ session = requests.Session()
 session.headers["User-Agent"] = "saans-live (github.com/anshraj6200/saans-live)"
 
 
-def get(url: str, params: dict, tries: int = 4) -> dict:
-    """GET with exponential backoff on network errors, 429 and 5xx."""
+PAUSE = 1.0   # seconds between requests, to stay well inside the free-tier rate limits
+
+
+def get(url: str, params: dict, tries: int = 6) -> dict:
+    """GET with backoff. Rate limits (429) wait longer, honouring Retry-After when given."""
+    last = ""
     for i in range(tries):
+        time.sleep(PAUSE)
         try:
-            r = session.get(url, params=params, timeout=60)
+            r = session.get(url, params=params, timeout=90)
             if r.status_code == 200:
                 return r.json()
+            last = f"HTTP {r.status_code}: {r.text[:160]}"
             if r.status_code not in (429, 500, 502, 503, 504):
-                raise RuntimeError(f"{url} -> HTTP {r.status_code}: {r.text[:200]}")
+                raise RuntimeError(f"{url} -> {last}")
+            wait = float(r.headers.get("Retry-After", 0) or 0) or (30 * (i + 1) if r.status_code == 429 else 2 ** i * 2)
         except requests.RequestException as e:
-            if i == tries - 1:
-                raise RuntimeError(f"{url} failed: {e}") from e
-        time.sleep(2 ** i * 2)
-    raise RuntimeError(f"{url} failed after {tries} tries")
+            last, wait = str(e), 2 ** i * 2
+        time.sleep(min(wait, 120))
+    raise RuntimeError(f"{url} failed after {tries} tries ({last})")
 
 
 def _plain(s: str) -> str:

@@ -61,3 +61,16 @@ def test_weekly_retrain_and_registry(tmp_project):
     assert reg["models"][1]["trigger"] == ["weekly retrain"]
     assert reg["models"][1]["status"] in ("champion", "rejected")
     assert all("gate" in m for m in reg["models"])
+
+
+def test_self_healing_backfill(tmp_project):
+    class Flaky(FakeSource):
+        def weather_hourly(self, lat, lon, start=None, **k):
+            if start and lat == 20:          # the first city's long history download fails
+                raise RuntimeError("429 rate limited")
+            return super().weather_hourly(lat, lon, start=start, **k)
+    pipeline.run("backfill", "2024-06-01", src=Flaky("2024-06-01"))
+    first = FakeSource("2024-06-01").locate_cities()[0]["name"]
+    assert len(store.load("weather").query("city == @first")) < 300
+    pipeline.run("daily", "2024-06-03", src=FakeSource("2024-06-03"))   # next run fills the gap
+    assert len(store.load("weather").query("city == @first")) > 300

@@ -54,3 +54,9 @@ def tmp_project(tmp_path, monkeypatch):
     import saanslive.pipeline as p
     monkeypatch.setattr(p, "BACKFILL_START", "2023-01-01")
     return tmp_path
+
+
+@pytest.fixture(autouse=True)
+def no_pause(monkeypatch):
+    from saanslive import sources
+    monkeypatch.setattr(sources, "PAUSE", 0)
