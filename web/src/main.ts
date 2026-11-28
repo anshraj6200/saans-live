@@ -127,8 +127,9 @@ async function main() {
   const eps = [['forecast.json', 'Latest forecasts for all cities'], ['cities/patna.json', 'One city: history, scored forecasts, weather'], ['metrics.json', 'Leaderboard, daily error, drift'], ['models.json', 'Model registry'], ['status.json', 'Pipeline health and alerts']]
   $('endpoints').innerHTML = eps.map(([p, d]) => `<a href="api/v1/${p}" target="_blank" rel="noopener"><code>GET /api/v1/${p}</code><span>${d}</span></a>`).join('')
 
-  const slug = location.hash.match(/city=([a-z-]+)/)?.[1]
-  if (slug) openCity(slug)
+  const fromHash = () => { const s = location.hash.match(/city=([a-z-]+)/)?.[1]; if (s) openCity(s) }
+  window.addEventListener('hashchange', fromHash)
+  fromHash()
 }
 
 main().catch((e) => { $('status').textContent = `Could not load data: ${e.message}` })
