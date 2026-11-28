@@ -63,13 +63,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/sync_alerts.py "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
-  deploy:
+  build-site:
     needs: [test, pipeline]
     if: always() && needs.test.result == 'success' && needs.pipeline.result != 'failure' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -86,5 +83,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
+
+  deploy:
+    needs: build-site
+    if: always() && needs.build-site.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
