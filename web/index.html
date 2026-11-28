@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Saans Live: daily air quality forecasts for 30 Indian cities from a self-running ML pipeline (ingestion, validation, retraining, monitoring)." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <title>Saans Live · Daily air quality forecasts for India</title>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#"><span class="mark">साँस</span> Saans <b>Live</b></a>
+      <nav><a href="#forecast">Forecast</a><a href="#accuracy">Accuracy</a><a href="#mlops">MLOps</a><a href="#api">API</a>
+        <a class="gh" href="https://github.com/anshraj6200/saans-live" target="_blank" rel="noopener">GitHub</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <p class="status" id="status"><span class="dot"></span>Loading…</p>
+        <h1>Tomorrow’s air,<br />forecast every morning.</h1>
+        <p class="lede">Every day at 8 am IST, a GitHub Actions pipeline collects new air quality and weather data for 30 Indian cities, checks it, forecasts today and tomorrow with a machine learning model, scores yesterday’s forecasts against reality, watches for drift, and retrains itself when needed. No servers, no manual steps.</p>
+      </section>
+
+      <section id="forecast" class="block">
+        <div class="block-head">
+          <div><p class="kicker">Forecast</p><h2 id="issued">Today and tomorrow</h2></div>
+          <div class="tools">
+            <input id="q" placeholder="Find a city…" aria-label="Find a city" />
+            <select id="sort" aria-label="Sort cities"><option value="worst">Worst tomorrow first</option><option value="name">A–Z</option></select>
+            <button id="bihar" class="chip-btn" aria-pressed="false">Bihar only</button>
+          </div>
+        </div>
+        <div class="grid" id="cards"></div>
+        <p class="legend" id="legend"></p>
+      </section>
+
+      <section id="city" class="block city" hidden>
+        <div class="block-head"><div><p class="kicker">City</p><h2 id="city-name"></h2></div><button class="chip-btn" id="close-city">Close</button></div>
+        <div class="panel"><h4>Last 90 days: what happened vs what we forecast</h4><div class="chart lg"><canvas id="c-city"></canvas></div></div>
+        <div class="two">
+          <div class="panel"><h4>Recent forecasts, scored</h4><div id="city-table"></div></div>
+          <div class="panel"><h4>Weather the model is using</h4><div id="city-weather"></div></div>
+        </div>
+      </section>
+
+      <section id="accuracy" class="block">
+        <p class="kicker">Accuracy</p>
+        <h2>Is the model actually better?</h2>
+        <p class="sub">Every forecast is logged before the day happens and scored once the real value is in. It is compared with two baselines: <b>persistence</b> (“tomorrow will be like yesterday”) and <b>CAMS</b>, the European Copernicus physics-based forecast. Lower error is better.</p>
+        <p class="sub small">Honest caveat: the “actual” values are CAMS’s own analysis (there is no free, key-less live feed of India’s station data), which gives the CAMS forecast a home advantage. Persistence is the fair yardstick. Every CAMS forecast is also logged, so a future model can learn from it.</p>
+        <div class="tabs" id="win" role="tablist"></div>
+        <div id="board"></div>
+        <div class="panel"><h4>Daily mean absolute error, today’s forecast (h = 1)</h4><div class="chart md"><canvas id="c-mae"></canvas></div></div>
+      </section>
+
+      <section id="mlops" class="block">
+        <p class="kicker">MLOps</p>
+        <h2>How the system runs itself</h2>
+        <ol class="flow">
+          <li><b>Ingest</b><span>Open-Meteo air quality (CAMS) + weather forecasts, 30 cities, idempotent upserts into versioned CSVs</span></li>
+          <li><b>Validate</b><span>Schema, physical ranges, duplicates, freshness, coverage; bad rows quarantined</span></li>
+          <li><b>Train?</b><span>Weekly, or early if live accuracy degrades. Challenger must beat persistence and the champion</span></li>
+          <li><b>Forecast</b><span>Champion model + 10–90% quantile models; every forecast logged</span></li>
+          <li><b>Monitor</b><span>Score yesterday, leaderboard vs baselines, feature drift (PSI vs the same weeks last year)</span></li>
+          <li><b>Publish</b><span>Static JSON API + this dashboard; alerts open GitHub issues</span></li>
+        </ol>
+        <div class="two">
+          <div class="panel"><h4>Model registry</h4><div id="registry"></div></div>
+          <div class="panel">
+            <h4>Latest run</h4><div id="checks"></div>
+            <h4 class="mt">Feature drift <span class="muted">· PSI vs same weeks in earlier years</span></h4><div id="drift"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="api" class="block">
+        <p class="kicker">API</p>
+        <h2>Use the forecasts in your own app</h2>
+        <p class="sub">Free, static JSON refreshed daily. No key needed. <a href="api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI spec</a>.</p>
+        <div class="panel api" id="endpoints"></div>
+        <pre class="code"><code>const r = await fetch('https://anshraj6200.github.io/saans-live/api/v1/forecast.json')
+const { issued, cities } = await r.json()
+const patna = cities.find(c =&gt; c.slug === 'patna')
+console.log(patna.forecast[1])   // { date, aqi, lo, hi, category, cams, persistence }</code></pre>
+      </section>
+    </main>
+    <footer class="foot">
+      <p>Air quality: Copernicus Atmosphere Monitoring Service (CAMS) model data; weather: national weather services, both via <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). AQI is computed with India’s CPCB breakpoints from 24-hour mean PM2.5/PM10. These are model estimates, not official station readings.</p>
+      <p>Built by <a href="https://anshraj6200.github.io" target="_blank" rel="noopener">Ansh Raj</a> · extends <a href="https://anshraj6200.github.io/saans/" target="_blank" rel="noopener">Saans</a> · Python, LightGBM, GitHub Actions, TypeScript</p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

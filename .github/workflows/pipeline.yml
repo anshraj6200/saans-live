@@ -1,0 +1,90 @@
+name: Saans Live pipeline
+
+on:
+  schedule:
+    - cron: "23 2 * * *"        # every day, 07:53 IST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily, backfill (first run) or retrain"
+        default: daily
+        type: choice
+        options: [daily, backfill, retrain]
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: saans-live
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  pipeline:
+    needs: test
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Run pipeline
+        run: python -m saanslive.pipeline --mode "${{ github.event.inputs.mode || 'daily' }}"
+      - name: Commit data, models and API (data versioning)
+        run: |
+          git config user.name "saans-live-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data models web/public/api
+          git commit -m "data: ${{ github.event.inputs.mode || 'daily' }} run $(date -u +%F) [skip ci]" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Sync alerts to GitHub issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/sync_alerts.py "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  deploy:
+    needs: [test, pipeline]
+    if: always() && needs.test.result == 'success' && needs.pipeline.result != 'failure' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main              # include the data the pipeline just committed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
