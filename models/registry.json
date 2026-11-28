@@ -1,0 +1,59 @@
+{
+ "champion": "v1",
+ "models": [
+  {
+   "version": "v1",
+   "created": "2026-11-28T13:36:39+00:00",
+   "git_sha": "25e2803",
+   "data_start": "2022-09-02",
+   "data_end": "2026-11-27",
+   "holdout": [
+    "2026-09-29",
+    "2026-11-27"
+   ],
+   "rows": 86660,
+   "metrics": {
+    "holdout_mae": 25.60892298508282,
+    "persistence_mae": 31.941964285714285,
+    "holdout_rmse": 39.818358825290396,
+    "r2": 0.7357778492626669,
+    "by_horizon": {
+     "1": {
+      "mae": 21.737299994378624,
+      "persistence_mae": 25.680357142857144
+     },
+     "2": {
+      "mae": 29.480545975787017,
+      "persistence_mae": 38.20357142857143
+     }
+    },
+    "n_trees": 800
+   },
+   "gate": {
+    "passed": true,
+    "reasons": [
+     "beats persistence (25.6 vs 31.9)"
+    ]
+   },
+   "importance": {
+    "aqi_0": 0.384,
+    "pm25_0": 0.1908,
+    "city": 0.0732,
+    "wx_wind_mean": 0.0382,
+    "pm10_0": 0.033,
+    "mean_14": 0.029,
+    "wx_wind_u": 0.0236,
+    "wx_rh_mean": 0.02,
+    "wx_rain": 0.0196,
+    "wx_temp_range": 0.0186,
+    "pm_ratio": 0.0176,
+    "doy_sin": 0.016
+   },
+   "status": "champion",
+   "trigger": [
+    "no champion model yet",
+    "backfill requested"
+   ]
+  }
+ ]
+}

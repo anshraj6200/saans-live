@@ -1,0 +1,182 @@
+[
+ {
+  "name": "Delhi",
+  "state": "Delhi",
+  "lat": 28.6519,
+  "lon": 77.2315
+ },
+ {
+  "name": "Mumbai",
+  "state": "Maharashtra",
+  "lat": 19.0728,
+  "lon": 72.8826
+ },
+ {
+  "name": "Kolkata",
+  "state": "West Bengal",
+  "lat": 22.5626,
+  "lon": 88.363
+ },
+ {
+  "name": "Chennai",
+  "state": "Tamil Nadu",
+  "lat": 13.0878,
+  "lon": 80.2785
+ },
+ {
+  "name": "Bengaluru",
+  "state": "Karnataka",
+  "lat": 12.9719,
+  "lon": 77.5937
+ },
+ {
+  "name": "Hyderabad",
+  "state": "Telangana",
+  "lat": 17.384,
+  "lon": 78.4564
+ },
+ {
+  "name": "Ahmedabad",
+  "state": "Gujarat",
+  "lat": 23.0258,
+  "lon": 72.5873
+ },
+ {
+  "name": "Pune",
+  "state": "Maharashtra",
+  "lat": 18.5196,
+  "lon": 73.8554
+ },
+ {
+  "name": "Jaipur",
+  "state": "Rajasthan",
+  "lat": 26.9196,
+  "lon": 75.7878
+ },
+ {
+  "name": "Lucknow",
+  "state": "Uttar Pradesh",
+  "lat": 26.8393,
+  "lon": 80.9231
+ },
+ {
+  "name": "Kanpur",
+  "state": "Uttar Pradesh",
+  "lat": 26.4652,
+  "lon": 80.3498
+ },
+ {
+  "name": "Varanasi",
+  "state": "Uttar Pradesh",
+  "lat": 25.3167,
+  "lon": 83.0104
+ },
+ {
+  "name": "Patna",
+  "state": "Bihar",
+  "lat": 25.5941,
+  "lon": 85.1356
+ },
+ {
+  "name": "Gaya",
+  "state": "Bihar",
+  "lat": 24.7969,
+  "lon": 85.0038
+ },
+ {
+  "name": "Muzaffarpur",
+  "state": "Bihar",
+  "lat": 26.1226,
+  "lon": 85.3906
+ },
+ {
+  "name": "Hajipur",
+  "state": "Bihar",
+  "lat": 25.6854,
+  "lon": 85.2098
+ },
+ {
+  "name": "Bhopal",
+  "state": "Madhya Pradesh",
+  "lat": 23.2547,
+  "lon": 77.4029
+ },
+ {
+  "name": "Indore",
+  "state": "Madhya Pradesh",
+  "lat": 22.7179,
+  "lon": 75.8333
+ },
+ {
+  "name": "Chandigarh",
+  "state": "Chandigarh",
+  "lat": 30.7363,
+  "lon": 76.7884
+ },
+ {
+  "name": "Amritsar",
+  "state": "Punjab",
+  "lat": 31.6223,
+  "lon": 74.8753
+ },
+ {
+  "name": "Ludhiana",
+  "state": "Punjab",
+  "lat": 30.912,
+  "lon": 75.8538
+ },
+ {
+  "name": "Guwahati",
+  "state": "Assam",
+  "lat": 26.1844,
+  "lon": 91.7458
+ },
+ {
+  "name": "Bhubaneswar",
+  "state": "Odisha",
+  "lat": 20.2724,
+  "lon": 85.8338
+ },
+ {
+  "name": "Visakhapatnam",
+  "state": "Andhra Pradesh",
+  "lat": 17.6801,
+  "lon": 83.2016
+ },
+ {
+  "name": "Kochi",
+  "state": "Kerala",
+  "lat": 9.9399,
+  "lon": 76.2602
+ },
+ {
+  "name": "Thiruvananthapuram",
+  "state": "Kerala",
+  "lat": 8.4855,
+  "lon": 76.9492
+ },
+ {
+  "name": "Nagpur",
+  "state": "Maharashtra",
+  "lat": 21.1463,
+  "lon": 79.0849
+ },
+ {
+  "name": "Raipur",
+  "state": "Chhattisgarh",
+  "lat": 21.2333,
+  "lon": 81.6333
+ },
+ {
+  "name": "Ranchi",
+  "state": "Jharkhand",
+  "lat": 23.3432,
+  "lon": 85.3094
+ },
+ {
+  "name": "Dehradun",
+  "state": "Uttarakhand",
+  "lat": 30.3244,
+  "lon": 78.0339
+ }
+]
