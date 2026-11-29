@@ -1,5 +1,5 @@
 {
- "champion": "v1",
+ "champion": "v2",
  "models": [
   {
    "version": "v1",
@@ -49,10 +49,63 @@
     "pm_ratio": 0.0176,
     "doy_sin": 0.016
    },
-   "status": "champion",
+   "status": "retired",
    "trigger": [
     "no champion model yet",
     "backfill requested"
+   ]
+  },
+  {
+   "version": "v2",
+   "created": "2026-11-29T10:43:12+00:00",
+   "git_sha": "b821bce",
+   "data_start": "2022-09-02",
+   "data_end": "2026-11-28",
+   "holdout": [
+    "2026-09-30",
+    "2026-11-28"
+   ],
+   "rows": 92910,
+   "metrics": {
+    "holdout_mae": 25.891510892964664,
+    "persistence_mae": 31.951666666666668,
+    "holdout_rmse": 40.10261584600466,
+    "r2": 0.7457940188206884,
+    "by_horizon": {
+     "1": {
+      "mae": 22.032059563926012,
+      "persistence_mae": 25.80611111111111
+     },
+     "2": {
+      "mae": 29.750962222003317,
+      "persistence_mae": 38.09722222222222
+     }
+    },
+    "n_trees": 800
+   },
+   "gate": {
+    "passed": true,
+    "reasons": [
+     "beats persistence (25.9 vs 32.0)"
+    ]
+   },
+   "importance": {
+    "aqi_0": 0.3921,
+    "pm25_0": 0.1898,
+    "city": 0.0733,
+    "wx_wind_mean": 0.0368,
+    "pm10_0": 0.0357,
+    "mean_14": 0.0279,
+    "wx_wind_u": 0.0237,
+    "wx_rh_mean": 0.0209,
+    "wx_rain": 0.0201,
+    "wx_temp_range": 0.0188,
+    "pm_ratio": 0.0173,
+    "doy_cos": 0.0149
+   },
+   "status": "champion",
+   "trigger": [
+    "weekly retrain"
    ]
   }
  ]
