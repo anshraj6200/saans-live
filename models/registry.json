@@ -1,5 +1,5 @@
 {
- "champion": "v5",
+ "champion": "v6",
  "models": [
   {
    "version": "v1",
@@ -279,6 +279,65 @@
     "wx_temp_range": 0.018,
     "pm_ratio": 0.0177,
     "doy_sin": 0.0149
+   },
+   "status": "retired",
+   "trigger": [
+    "weekly retrain"
+   ]
+  },
+  {
+   "version": "v6",
+   "created": "2026-12-27T09:03:31+00:00",
+   "git_sha": "923217b",
+   "data_start": "2022-09-02",
+   "data_end": "2026-12-26",
+   "holdout": [
+    "2026-10-28",
+    "2026-12-26"
+   ],
+   "rows": 94590,
+   "metrics": {
+    "holdout_mae": 29.852488177214806,
+    "persistence_mae": 39.41444444444444,
+    "holdout_rmse": 44.85935482422207,
+    "r2": 0.805147081850003,
+    "by_horizon": {
+     "1": {
+      "mae": 24.390210213769517,
+      "persistence_mae": 30.876666666666665
+     },
+     "2": {
+      "mae": 35.31476614066009,
+      "persistence_mae": 47.952222222222225
+     }
+    },
+    "n_trees": 800,
+    "head_to_head": {
+     "n": 390,
+     "challenger_mae": 22.364580751401768,
+     "champion_live_mae": 21.98205128205128
+    }
+   },
+   "gate": {
+    "passed": true,
+    "reasons": [
+     "beats persistence (29.9 vs 39.4)",
+     "matches or beats champion on 390 live forecasts (22.4 vs 22.0)"
+    ]
+   },
+   "importance": {
+    "aqi_0": 0.3982,
+    "pm25_0": 0.1914,
+    "city": 0.0741,
+    "wx_wind_mean": 0.0378,
+    "pm10_0": 0.0338,
+    "mean_14": 0.0286,
+    "wx_wind_u": 0.0216,
+    "wx_rain": 0.021,
+    "wx_rh_mean": 0.02,
+    "pm_ratio": 0.0173,
+    "wx_temp_range": 0.0173,
+    "doy_cos": 0.0148
    },
    "status": "champion",
    "trigger": [
